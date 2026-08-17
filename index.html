@@ -1,0 +1,2593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LORD OF THE FLIES: ISLAND OF CHOICES</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a0e0b;
+            color: #f0e6d3;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse at center, #2a1a15 0%, #0d0806 100%);
+        }
+
+        #game-container {
+            width: 100%;
+            max-width: 900px;
+            height: 100vh;
+            max-height: 750px;
+            background: linear-gradient(180deg, #2c1812 0%, #1a0e0b 100%);
+            border-radius: 20px;
+            border: 2px solid #5a3a2e;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.9);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header */
+        #header {
+            background: linear-gradient(90deg, #1a0e0b, #2c1812, #1a0e0b);
+            padding: 12px 20px;
+            border-bottom: 2px solid #5a3a2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #e8c9a0;
+            text-shadow: 0 0 10px rgba(232, 201, 160, 0.3);
+            letter-spacing: 1px;
+        }
+
+        #episode-display {
+            font-size: 14px;
+            color: #b8957a;
+            background: rgba(0,0,0,0.4);
+            padding: 4px 14px;
+            border-radius: 12px;
+            border: 1px solid #5a3a2e;
+        }
+
+        #status-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: #b8957a;
+        }
+
+        #status-bar span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .heart { color: #e74c3c; }
+        .trust { color: #3498db; }
+        .friend { color: #2ecc71; }
+        .group { color: #f1c40f; }
+
+        /* Main Content */
+        #main-content {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            scroll-behavior: smooth;
+        }
+
+        #main-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #main-content::-webkit-scrollbar-track {
+            background: #1a0e0b;
+        }
+
+        #main-content::-webkit-scrollbar-thumb {
+            background: #5a3a2e;
+            border-radius: 10px;
+        }
+
+        /* Narator */
+        .narator {
+            color: #b8957a;
+            font-style: italic;
+            font-size: 15px;
+            line-height: 1.8;
+            background: rgba(0,0,0,0.3);
+            padding: 12px 18px;
+            border-radius: 10px;
+            border-left: 3px solid #5a3a2e;
+            margin-bottom: 6px;
+        }
+
+        .narator::before {
+            content: "📖 ";
+            color: #e8c9a0;
+        }
+
+        /* Dialog Karakter */
+        .dialog {
+            padding: 12px 18px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+            line-height: 1.7;
+            font-size: 15px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dialog .name {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .dialog .text {
+            display: block;
+        }
+
+        .dialog-player {
+            background: rgba(52, 152, 219, 0.15);
+            border-left: 3px solid #3498db;
+            margin-left: 20px;
+        }
+
+        .dialog-player .name {
+            color: #5dade2;
+        }
+
+        .dialog-ralph { background: rgba(231, 76, 60, 0.12); border-left: 3px solid #e74c3c; }
+        .dialog-ralph .name { color: #ec7063; }
+
+        .dialog-piggy { background: rgba(241, 196, 15, 0.12); border-left: 3px solid #f1c40f; }
+        .dialog-piggy .name { color: #f4d03f; }
+
+        .dialog-simon { background: rgba(46, 204, 113, 0.12); border-left: 3px solid #2ecc71; }
+        .dialog-simon .name { color: #58d68d; }
+
+        .dialog-jack { background: rgba(142, 68, 173, 0.12); border-left: 3px solid #8e44ad; }
+        .dialog-jack .name { color: #af7ac5; }
+
+        .dialog-maurice { background: rgba(241, 196, 15, 0.08); border-left: 3px solid #f39c12; }
+        .dialog-maurice .name { color: #f5b041; }
+
+        .dialog-roger { background: rgba(149, 165, 166, 0.12); border-left: 3px solid #7f8c8d; }
+        .dialog-roger .name { color: #aab7b8; }
+
+        .dialog-sam { background: rgba(52, 152, 219, 0.08); border-left: 3px solid #2e86c1; }
+        .dialog-sam .name { color: #5dade2; }
+
+        .dialog-eric { background: rgba(46, 204, 113, 0.08); border-left: 3px solid #1abc9c; }
+        .dialog-eric .name { color: #48c9b0; }
+
+        .dialog-narator {
+            background: rgba(149, 165, 166, 0.06);
+            border-left: 3px solid #7f8c8d;
+            font-style: italic;
+            color: #bdc3c7;
+        }
+
+        /* Pilihan */
+        #choices {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px 0;
+            margin-top: 4px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #2c1812, #1a0e0b);
+            border: 2px solid #5a3a2e;
+            color: #f0e6d3;
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+            text-align: left;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+
+        .choice-btn:hover {
+            background: linear-gradient(135deg, #3d241c, #2c1812);
+            border-color: #b8957a;
+            transform: translateX(6px);
+            box-shadow: 0 4px 20px rgba(184, 149, 122, 0.15);
+        }
+
+        .choice-btn:active {
+            transform: scale(0.98);
+        }
+
+        .choice-btn .letter {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: #5a3a2e;
+            color: #f0e6d3;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 28px;
+            font-weight: bold;
+            margin-right: 14px;
+            font-size: 14px;
+        }
+
+        /* Footer */
+        #footer {
+            background: linear-gradient(90deg, #1a0e0b, #2c1812, #1a0e0b);
+            padding: 10px 20px;
+            border-top: 2px solid #5a3a2e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            font-size: 12px;
+            color: #6d4c3e;
+        }
+
+        #relationship-display {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            font-size: 11px;
+        }
+
+        #relationship-display .rel-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .rel-item .rel-name {
+            color: #b8957a;
+            font-weight: bold;
+        }
+
+        .rel-item .rel-value {
+            color: #e8c9a0;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .typing {
+            animation: pulse 0.8s infinite;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            #game-container {
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+
+            #main-content {
+                padding: 14px 16px;
+            }
+
+            .dialog {
+                font-size: 14px;
+                padding: 10px 14px;
+            }
+
+            .choice-btn {
+                font-size: 14px;
+                padding: 12px 16px;
+            }
+
+            #title {
+                font-size: 13px;
+            }
+
+            #status-bar {
+                font-size: 10px;
+                gap: 10px;
+            }
+
+            #relationship-display {
+                font-size: 10px;
+                gap: 8px;
+            }
+
+            #header {
+                padding: 8px 14px;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+
+            #episode-display {
+                font-size: 12px;
+                padding: 2px 10px;
+            }
+
+            .choice-btn .letter {
+                width: 22px;
+                height: 22px;
+                line-height: 22px;
+                font-size: 12px;
+                margin-right: 10px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            #main-content {
+                padding: 10px 12px;
+            }
+
+            .dialog {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+
+            .narator {
+                font-size: 13px;
+                padding: 8px 12px;
+            }
+
+            .choice-btn {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+        }
+
+        /* Special status for route */
+        .route-active {
+            border-bottom: 2px solid #e8c9a0;
+            color: #e8c9a0 !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Header -->
+        <div id="header">
+            <div id="title">🏝️ LORD OF THE FLIES</div>
+            <div id="episode-display">Episode 1</div>
+            <div id="status-bar">
+                <span><span class="heart">❤️</span> <span id="heart-display">0</span></span>
+                <span><span class="trust">🤝</span> <span id="trust-display">0</span></span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div id="main-content"></div>
+
+        <!-- Footer -->
+        <div id="footer">
+            <div id="relationship-display"></div>
+            <div>📖 Novel Visual</div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // SOUND SYSTEM
+        // ============================================
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        function playClickSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new AudioContext();
+                }
+                const oscillator = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                oscillator.connect(gain);
+                gain.connect(audioCtx.destination);
+                oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(600, audioCtx.currentTime + 0.05);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.1);
+            } catch (e) {
+                // Fallback: no sound
+            }
+        }
+
+        function playDialogSound() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new AudioContext();
+                }
+                const oscillator = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                oscillator.connect(gain);
+                gain.connect(audioCtx.destination);
+                oscillator.type = 'sine';
+                oscillator.frequency.setValueAtTime(500, audioCtx.currentTime);
+                oscillator.frequency.exponentialRampToValueAtTime(700, audioCtx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + 0.08);
+            } catch (e) {}
+        }
+
+        // ============================================
+        // GAME STATE
+        // ============================================
+        const gameState = {
+            episode: 1,
+            currentRoute: null,
+            // Relationships
+            relationships: {
+                ralph: { heart: 0, trust: 0, friendship: 0 },
+                piggy: { heart: 0, trust: 0, friendship: 0 },
+                simon: { heart: 0, trust: 0, friendship: 0 },
+                jack: { heart: 0, trust: 0, friendship: 0 },
+                maurice: { heart: 0, trust: 0, friendship: 0 },
+                roger: { heart: 0, trust: 0, friendship: 0 },
+                sam: { heart: 0, trust: 0, friendship: 0 },
+                eric: { heart: 0, trust: 0, friendship: 0 },
+            },
+            group: 0,
+            flags: {
+                ralph_helped: false,
+                piggy_helped: false,
+                simon_helped: false,
+                jack_helped: false,
+                maurice_helped: false,
+                roger_helped: false,
+                sam_helped: false,
+                eric_helped: false,
+                all_saved: false,
+                reconciled: false,
+                simon_route: false,
+                jack_route: false,
+                roger_route: false,
+                maurice_route: false,
+                sam_route: false,
+                eric_route: false,
+                ralph_route: false,
+                piggy_route: false,
+                ep1_choice: null,
+                ep3_choice: null,
+                ep7_choice: null,
+                ep9_saved: null,
+                ep10_choice: null,
+                ep13_choice: null,
+                romance_confessed: false,
+                romance_accepted: false,
+                romance_public: false,
+            },
+            history: [],
+            totalEpisodes: 45,
+            gameEnded: false,
+        };
+
+        // ============================================
+        // HELPER FUNCTIONS
+        // ============================================
+        function getRel(key) {
+            return gameState.relationships[key] || { heart: 0, trust: 0, friendship: 0 };
+        }
+
+        function updateRel(key, stat, value) {
+            if (!gameState.relationships[key]) gameState.relationships[key] = { heart: 0, trust: 0, friendship: 0 };
+            const current = gameState.relationships[key][stat] || 0;
+            gameState.relationships[key][stat] = Math.max(0, Math.min(10, current + value));
+            updateUI();
+        }
+
+        function getHighestRel() {
+            let max = 0;
+            let maxKey = 'ralph';
+            for (const [key, rel] of Object.entries(gameState.relationships)) {
+                const total = rel.heart + rel.trust + rel.friendship;
+                if (total > max) {
+                    max = total;
+                    maxKey = key;
+                }
+            }
+            return maxKey;
+        }
+
+        function getTotalRel(key) {
+            const r = getRel(key);
+            return r.heart + r.trust + r.friendship;
+        }
+
+        function getFormattedName(key) {
+            const names = {
+                ralph: 'Ralph',
+                piggy: 'Piggy',
+                simon: 'Simon',
+                jack: 'Jack',
+                maurice: 'Maurice',
+                roger: 'Roger',
+                sam: 'Sam',
+                eric: 'Eric'
+            };
+            return names[key] || key.charAt(0).toUpperCase() + key.slice(1);
+        }
+
+        function getDialogClass(key) {
+            if (key === 'player') return 'dialog-player';
+            return `dialog-${key}`;
+        }
+
+        // ============================================
+        // UI UPDATE
+        // ============================================
+        function updateUI() {
+            // Update status bar
+            const totalHeart = Object.values(gameState.relationships).reduce((sum, r) => sum + r.heart, 0);
+            const totalTrust = Object.values(gameState.relationships).reduce((sum, r) => sum + r.trust, 0);
+            document.getElementById('heart-display').textContent = Math.round(totalHeart / 8 * 10) / 10;
+            document.getElementById('trust-display').textContent = Math.round(totalTrust / 8 * 10) / 10;
+            document.getElementById('episode-display').textContent = `Episode ${gameState.episode}`;
+
+            // Update relationships in footer
+            const relDisplay = document.getElementById('relationship-display');
+            relDisplay.innerHTML = '';
+            const keys = ['ralph', 'piggy', 'simon', 'jack', 'maurice', 'roger', 'sam', 'eric'];
+            for (const key of keys) {
+                const r = getRel(key);
+                const total = r.heart + r.trust + r.friendship;
+                if (total > 0) {
+                    const span = document.createElement('span');
+                    span.className = 'rel-item';
+                    span.innerHTML = `
+                        <span class="rel-name">${getFormattedName(key)}</span>
+                        <span class="rel-value">❤️${r.heart} 🤝${r.trust} 👥${r.friendship}</span>
+                    `;
+                    relDisplay.appendChild(span);
+                }
+            }
+        }
+
+        // ============================================
+        // RENDER ENGINE
+        // ============================================
+        const mainContent = document.getElementById('main-content');
+
+        function render(content, choices) {
+            // Clear and render
+            mainContent.innerHTML = '';
+            
+            // Render content
+            if (Array.isArray(content)) {
+                for (const item of content) {
+                    const div = document.createElement('div');
+                    if (item.type === 'narator') {
+                        div.className = 'narator';
+                        div.textContent = item.text;
+                    } else if (item.type === 'dialog') {
+                        div.className = `dialog ${getDialogClass(item.speaker)}`;
+                        const nameSpan = document.createElement('span');
+                        nameSpan.className = 'name';
+                        nameSpan.textContent = item.speaker === 'player' ? 'Kamu' : getFormattedName(item.speaker);
+                        const textSpan = document.createElement('span');
+                        textSpan.className = 'text';
+                        textSpan.textContent = item.text;
+                        div.appendChild(nameSpan);
+                        div.appendChild(textSpan);
+                    }
+                    mainContent.appendChild(div);
+                }
+            }
+
+            // Render choices
+            const choicesContainer = document.createElement('div');
+            choicesContainer.id = 'choices';
+            if (choices && choices.length > 0) {
+                const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                for (let i = 0; i < choices.length; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn';
+                    const letterSpan = document.createElement('span');
+                    letterSpan.className = 'letter';
+                    letterSpan.textContent = letters[i];
+                    btn.appendChild(letterSpan);
+                    btn.appendChild(document.createTextNode(choices[i].text));
+                    btn.addEventListener('click', () => {
+                        playClickSound();
+                        if (choices[i].action) choices[i].action();
+                    });
+                    choicesContainer.appendChild(btn);
+                }
+            } else if (!gameState.gameEnded) {
+                // Auto-advance if no choices
+                setTimeout(() => {
+                    if (gameState.episode < gameState.totalEpisodes) {
+                        gameState.episode++;
+                        updateUI();
+                        runEpisode(gameState.episode);
+                    }
+                }, 1500);
+            }
+            mainContent.appendChild(choicesContainer);
+
+            // Scroll to bottom
+            mainContent.scrollTop = mainContent.scrollHeight;
+        }
+
+        // ============================================
+        // EPISODE SYSTEM
+        // ============================================
+        function runEpisode(ep) {
+            if (gameState.gameEnded) return;
+            if (ep > gameState.totalEpisodes) {
+                showEnding();
+                return;
+            }
+            gameState.episode = ep;
+            updateUI();
+
+            // Determine route if not set
+            if (!gameState.currentRoute && ep >= 20) {
+                const highest = getHighestRel();
+                const routeMap = {
+                    'simon': 'simon',
+                    'jack': 'jack',
+                    'roger': 'roger',
+                    'maurice': 'maurice',
+                    'sam': 'sam',
+                    'eric': 'eric',
+                    'ralph': 'ralph',
+                    'piggy': 'piggy'
+                };
+                const route = routeMap[highest] || 'simon';
+                gameState.currentRoute = route;
+                gameState.flags[`${route}_route`] = true;
+                // Show route activation message
+                const routeNames = {
+                    'simon': 'Simon',
+                    'jack': 'Jack',
+                    'roger': 'Roger',
+                    'maurice': 'Maurice',
+                    'sam': 'Sam',
+                    'eric': 'Eric',
+                    'ralph': 'Ralph',
+                    'piggy': 'Piggy'
+                };
+                render(
+                    [{ type: 'narator', text: `✨ Rute ${routeNames[route]} telah aktif! Cerita akan berkembang berdasarkan hubunganmu dengan ${routeNames[route]}.` }],
+                    [{ text: 'Lanjutkan', action: () => { playClickSound(); runEpisode(ep); } }]
+                );
+                return;
+            }
+
+            // Episode handlers
+            const handlers = {
+                1: episode1,
+                2: episode2,
+                3: episode3,
+                4: episode4,
+                5: episode5,
+                6: episode6,
+                7: episode7,
+                8: episode8,
+                9: episode9,
+                10: episode10,
+                11: episode11,
+                12: episode12,
+                13: episode13,
+                14: episode14,
+                15: episode15,
+                16: episode16,
+                17: episode17,
+                18: episode18,
+                19: episode19,
+                20: episode20,
+                21: episode21,
+                22: episode22,
+                23: episode23,
+                24: episode24,
+                25: episode25,
+                26: episode26,
+                27: episode27,
+                28: episode28,
+                29: episode29,
+                30: episode30,
+                31: episode31,
+                32: episode32,
+                33: episode33,
+                34: episode34,
+                35: episode35,
+                36: episode36,
+                37: episode37,
+                38: episode38,
+                39: episode39,
+                40: episode40,
+                41: episode41,
+                42: episode42,
+                43: episode43,
+                44: episode44,
+                45: episode45,
+            };
+
+            if (handlers[ep]) {
+                handlers[ep]();
+            } else {
+                // Fallback
+                render(
+                    [{ type: 'narator', text: `Episode ${ep} - Cerita berlanjut...` }],
+                    [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode++; runEpisode(gameState.episode); } }]
+                );
+            }
+        }
+
+        // ============================================
+        // EPISODE DEFINITIONS (1-45)
+        // ============================================
+
+        // ----- EPISODE 1: AWAL TERDAMPAR -----
+        function episode1() {
+            const content = [
+                { type: 'narator', text: 'Kamu terbangun di sebuah pantai yang asing. Pasir terasa hangat di bawah tubuhmu. Suara ombak menghantam karang di kejauhan. Kepalamu terasa berat, dan kamu tidak ingat bagaimana bisa berada di sini.' },
+                { type: 'narator', text: 'Perlahan kamu berdiri dan melihat sekeliling. Pulau ini tampak indah namun liar. Pohon-pohon kelapa menjulang tinggi, dan hutan lebat membentang di belakang pantai.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Hei! Kamu sadar? Aku melihatmu terbaring di sini sejak tadi. Namaku Ralph. Apa kau baik-baik saja?' },
+                { type: 'dialog', speaker: 'player', text: 'Aku... aku tidak tahu apa yang terjadi. Kepalaku pusing.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita terdampar. Ada beberapa orang lain juga. Aku sudah melihat beberapa dari mereka. Ayo, kita cari yang lain.' },
+                { type: 'dialog', speaker: 'piggy', text: 'Oh, ada orang lain! Aku Piggy. Kita harus segera mencari penyintas lain. Ini sangat penting!' },
+                { type: 'narator', text: 'Piggy tampak cemas dan berkeringat. Ralph terlihat lebih tenang dan percaya diri.' },
+            ];
+
+            const choices = [
+                {
+                    text: 'Berbicara dengan Ralph lebih lanjut',
+                    action: () => {
+                        playClickSound();
+                        updateRel('ralph', 'heart', 1);
+                        updateRel('ralph', 'trust', 1);
+                        gameState.flags.ep1_choice = 'ralph';
+                        render([
+                            { type: 'dialog', speaker: 'ralph', text: 'Kau terlihat bingung. Tenang saja, kita akan mencari jalan keluar. Aku merasa kita harus tetap bersama dan teratur.' },
+                            { type: 'narator', text: 'Ralph tersenyum meyakinkan. Kau merasa sedikit lebih tenang.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 2; runEpisode(2); } }]);
+                    }
+                },
+                {
+                    text: 'Berbicara dengan Piggy lebih lanjut',
+                    action: () => {
+                        playClickSound();
+                        updateRel('piggy', 'heart', 1);
+                        updateRel('piggy', 'trust', 1);
+                        gameState.flags.ep1_choice = 'piggy';
+                        render([
+                            { type: 'dialog', speaker: 'piggy', text: 'Kita harus membuat daftar penyintas. Aku tahu ini terdengar berlebihan, tapi kita perlu terorganisir.' },
+                            { type: 'narator', text: 'Piggy mengangkat kacamatanya dan menatapmu dengan serius.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 2; runEpisode(2); } }]);
+                    }
+                },
+                {
+                    text: 'Mencari penyintas lain',
+                    action: () => {
+                        playClickSound();
+                        updateRel('group', 1);
+                        render([
+                            { type: 'narator', text: 'Kau memutuskan untuk mencari penyintas lain. Ralph dan Piggy mengikutimu.' },
+                            { type: 'dialog', speaker: 'ralph', text: 'Ide bagus. Semakin cepat kita berkumpul, semakin baik.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 2; runEpisode(2); } }]);
+                    }
+                },
+                {
+                    text: 'Mengamati keadaan pulau',
+                    action: () => {
+                        playClickSound();
+                        render([
+                            { type: 'narator', text: 'Kau melihat ke sekeliling. Pulau ini tampak seperti surga yang tersembunyi. Burung-burung berwarna cerah terbang di antara pepohonan.' },
+                            { type: 'dialog', speaker: 'piggy', text: 'Indah ya... tapi kita tidak bisa tinggal di sini selamanya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 2; runEpisode(2); } }]);
+                    }
+                }
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 2: MENGUMPULKAN SEMUA PENYINTAS -----
+        function episode2() {
+            const content = [
+                { type: 'narator', text: 'Kamu, Ralph, dan Piggy mulai menyusuri pantai. Tidak lama kemudian, kalian menemukan beberapa orang lainnya.' },
+                { type: 'dialog', speaker: 'simon', text: 'Halo... aku Simon. Senang bertemu denganmu. Aku mencari tempat yang tenang untuk duduk.' },
+                { type: 'dialog', speaker: 'jack', text: 'Jack. Aku yakin kita bisa bertahan di sini. Kita hanya perlu organisasi yang baik.' },
+                { type: 'dialog', speaker: 'maurice', text: 'Hei! Aku Maurice. Setidaknya ini lebih menyenangkan daripada sekolah, ya?' },
+                { type: 'dialog', speaker: 'roger', text: '...Roger.' },
+                { type: 'dialog', speaker: 'sam', text: 'Aku Sam! Ini Eric, saudaraku.' },
+                { type: 'dialog', speaker: 'eric', text: 'Hai... kita akan baik-baik saja, kan?' },
+                { type: 'narator', text: 'Semua orang berkumpul. Ada delapan orang selain dirimu. Sekarang saatnya untuk memutuskan langkah selanjutnya.' },
+            ];
+
+            render(content, [
+                {
+                    text: 'Berbicara dengan Simon',
+                    action: () => {
+                        playClickSound();
+                        updateRel('simon', 'heart', 1);
+                        render([
+                            { type: 'dialog', speaker: 'simon', text: 'Kau terlihat... bijaksana. Aku suka itu. Pulau ini punya banyak misteri.' },
+                            { type: 'narator', text: 'Simon tersenyum lembut. Dia terlihat berbeda dari yang lain.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 3; runEpisode(3); } }]);
+                    }
+                },
+                {
+                    text: 'Berbicara dengan Jack',
+                    action: () => {
+                        playClickSound();
+                        updateRel('jack', 'heart', 1);
+                        render([
+                            { type: 'dialog', speaker: 'jack', text: 'Kau terlihat kuat. Kita butuh orang yang bisa diandalkan di sini.' },
+                            { type: 'narator', text: 'Jack menatapmu dengan tajam. Ada semangat kepemimpinan dalam matanya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 3; runEpisode(3); } }]);
+                    }
+                },
+                {
+                    text: 'Berbicara dengan Roger',
+                    action: () => {
+                        playClickSound();
+                        updateRel('roger', 'heart', 1);
+                        render([
+                            { type: 'dialog', speaker: 'roger', text: '...' },
+                            { type: 'narator', text: 'Roger hanya mengangguk. Dia terlihat pendiam dan misterius.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 3; runEpisode(3); } }]);
+                    }
+                },
+                {
+                    text: 'Berbicara dengan Maurice',
+                    action: () => {
+                        playClickSound();
+                        updateRel('maurice', 'heart', 1);
+                        render([
+                            { type: 'dialog', speaker: 'maurice', text: 'Hei, setidaknya kita punya cerita seru untuk diceritakan nanti!' },
+                            { type: 'narator', text: 'Maurice tertawa. Suasana terasa lebih ringan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 3; runEpisode(3); } }]);
+                    }
+                },
+                {
+                    text: 'Berbicara dengan Sam dan Eric',
+                    action: () => {
+                        playClickSound();
+                        updateRel('sam', 'heart', 1);
+                        updateRel('eric', 'heart', 1);
+                        render([
+                            { type: 'dialog', speaker: 'sam', text: 'Kami berdua selalu bersama. Jangan khawatir!' },
+                            { type: 'dialog', speaker: 'eric', text: 'Ya... kami akan saling menjaga.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 3; runEpisode(3); } }]);
+                    }
+                }
+            ]);
+        }
+
+        // ----- EPISODE 3: PERTEMUAN BESAR -----
+        function episode3() {
+            const content = [
+                { type: 'narator', text: 'Semua penyintas berkumpul di pantai. Ralph berdiri di atas batu besar, mencoba memimpin diskusi.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita harus tetap teratur. Kita butuh aturan dan pembagian tugas.' },
+                { type: 'dialog', speaker: 'jack', text: 'Aturan? Kita butuh aksi! Kita harus mencari makanan dan air.' },
+                { type: 'dialog', speaker: 'piggy', text: 'Kita butuh keduanya. Tapi kita juga butuh rencana.' },
+                { type: 'dialog', speaker: 'simon', text: 'Mungkin kita bisa... mendengarkan satu sama lain dulu?' },
+                { type: 'narator', text: 'Suasana mulai memanas. Ralph dan Jack memiliki pandangan yang berbeda.' },
+            ];
+
+            const choices = [
+                {
+                    text: 'Mendukung Ralph',
+                    action: () => {
+                        playClickSound();
+                        updateRel('ralph', 'trust', 2);
+                        gameState.flags.ep3_choice = 'ralph';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Aku setuju dengan Ralph. Kita butuh aturan.' },
+                            { type: 'dialog', speaker: 'ralph', text: 'Terima kasih. Aku butuh dukungan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 4; runEpisode(4); } }]);
+                    }
+                },
+                {
+                    text: 'Mendukung Jack',
+                    action: () => {
+                        playClickSound();
+                        updateRel('jack', 'trust', 2);
+                        gameState.flags.ep3_choice = 'jack';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Jack punya poin yang bagus. Kita butuh tindakan cepat.' },
+                            { type: 'dialog', speaker: 'jack', text: 'Akhirnya ada yang berpikir praktis!' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 4; runEpisode(4); } }]);
+                    }
+                },
+                {
+                    text: 'Mendukung Piggy',
+                    action: () => {
+                        playClickSound();
+                        updateRel('piggy', 'trust', 2);
+                        gameState.flags.ep3_choice = 'piggy';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Piggy benar. Kita butuh rencana yang matang.' },
+                            { type: 'dialog', speaker: 'piggy', text: 'Terima kasih! Akhirnya ada yang mendengarkanku.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 4; runEpisode(4); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Simon menenangkan',
+                    action: () => {
+                        playClickSound();
+                        updateRel('simon', 'trust', 2);
+                        gameState.flags.ep3_choice = 'simon';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Mari kita semua tenang. Kita bisa menemukan solusi bersama.' },
+                            { type: 'dialog', speaker: 'simon', text: 'Terima kasih... kadang orang hanya butuh didengarkan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 4; runEpisode(4); } }]);
+                    }
+                },
+                {
+                    text: 'Mencoba mendamaikan semua',
+                    action: () => {
+                        playClickSound();
+                        updateRel('group', 2);
+                        gameState.flags.ep3_choice = 'peace';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Ralph, Jack... kalian berdua benar. Kita butuh aturan DAN aksi.' },
+                            { type: 'dialog', speaker: 'ralph', text: 'Mungkin... kau benar.' },
+                            { type: 'dialog', speaker: 'jack', text: 'Hmm. Kita coba dulu caramu.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 4; runEpisode(4); } }]);
+                    }
+                },
+                {
+                    text: 'Tidak ikut campur',
+                    action: () => {
+                        playClickSound();
+                        render([
+                            { type: 'narator', text: 'Kau memilih untuk diam dan mengamati. Terkadang keputusan terbaik adalah mendengarkan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 4; runEpisode(4); } }]);
+                    }
+                }
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 4: TEMPAT TINGGAL -----
+        function episode4() {
+            const content = [
+                { type: 'narator', text: 'Kelompok mulai membangun tempat tinggal. Semua orang sibuk mencari kayu dan daun untuk membuat perlindungan.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita perlu bekerja sama. Siapa yang mau membantu siapa?' },
+                { type: 'narator', text: 'Kamu bisa memilih siapa yang ingin kamu bantu.' },
+            ];
+
+            const choices = [
+                {
+                    text: 'Membantu Ralph',
+                    action: () => {
+                        playClickSound();
+                        updateRel('ralph', 'friendship', 2);
+                        gameState.flags.ralph_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'ralph', text: 'Terima kasih. Kita bisa membuat tempat yang bagus.' },
+                            { type: 'narator', text: 'Ralph bekerja keras. Kau melihat dedikasi dalam dirinya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Piggy',
+                    action: () => {
+                        playClickSound();
+                        updateRel('piggy', 'friendship', 2);
+                        gameState.flags.piggy_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'piggy', text: 'Aku butuh bantuan mengumpulkan daun. Terima kasih.' },
+                            { type: 'narator', text: 'Piggy tersenyum. Dia terlihat senang ada yang mau membantunya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Simon',
+                    action: () => {
+                        playClickSound();
+                        updateRel('simon', 'friendship', 2);
+                        gameState.flags.simon_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'simon', text: 'Aku menemukan tempat yang tenang. Mari kita bangun di sini.' },
+                            { type: 'narator', text: 'Simon tersenyum. Dia menghargai ketenangan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Jack',
+                    action: () => {
+                        playClickSound();
+                        updateRel('jack', 'friendship', 2);
+                        gameState.flags.jack_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'jack', text: 'Bagus. Kita butuh orang yang mau bekerja keras.' },
+                            { type: 'narator', text: 'Jack memimpin dengan tegas. Dia ingin segalanya beres.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Maurice',
+                    action: () => {
+                        playClickSound();
+                        updateRel('maurice', 'friendship', 2);
+                        gameState.flags.maurice_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'maurice', text: 'Hei, dengan bantuanmu ini akan jadi tempat yang keren!' },
+                            { type: 'narator', text: 'Maurice selalu bisa membuat suasana menjadi lebih ringan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Roger',
+                    action: () => {
+                        playClickSound();
+                        updateRel('roger', 'friendship', 2);
+                        gameState.flags.roger_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'roger', text: '...Terima kasih.' },
+                            { type: 'narator', text: 'Roger hanya mengucapkan dua kata, tapi kau bisa melihat ada perubahan kecil di matanya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Sam',
+                    action: () => {
+                        playClickSound();
+                        updateRel('sam', 'friendship', 2);
+                        gameState.flags.sam_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'sam', text: 'Ayo kita buat tempat yang nyaman untuk semua!' },
+                            { type: 'narator', text: 'Sam sangat antusias. Semangatnya menular.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Eric',
+                    action: () => {
+                        playClickSound();
+                        updateRel('eric', 'friendship', 2);
+                        gameState.flags.eric_helped = true;
+                        render([
+                            { type: 'dialog', speaker: 'eric', text: 'Aku... senang ada yang membantu.' },
+                            { type: 'narator', text: 'Eric terlihat lebih percaya diri dengan bantuanmu.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 5; runEpisode(5); } }]);
+                    }
+                }
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 5: API PENYELAMATAN -----
+        function episode5() {
+            const content = [
+                { type: 'narator', text: 'Kelompok memutuskan untuk membuat api sebagai tanda pertolongan. Ini adalah langkah penting untuk penyelamatan.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Api adalah kunci. Kapal atau pesawat bisa melihat asap dari jauh.' },
+                { type: 'dialog', speaker: 'piggy', text: 'Tapi kita harus berhati-hati. Api bisa berbahaya.' },
+                { type: 'dialog', speaker: 'jack', text: 'Aku bisa membuat api. Beri aku kacamatamu, Piggy.' },
+                { type: 'dialog', speaker: 'piggy', text: 'Tidak! Kacamataku penting!' },
+                { type: 'narator', text: 'Ketegangan mulai terasa. Jack ingin menggunakan kacamata Piggy untuk membuat api.' },
+            ];
+
+            const choices = [
+                {
+                    text: 'Membantu Jack membuat api',
+                    action: () => {
+                        playClickSound();
+                        updateRel('jack', 'friendship', 1);
+                        updateRel('group', 1);
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Aku bisa membantu membuat api dengan cara lain.' },
+                            { type: 'dialog', speaker: 'jack', text: 'Hmph. Baiklah.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 6; runEpisode(6); } }]);
+                    }
+                },
+                {
+                    text: 'Membela Piggy',
+                    action: () => {
+                        playClickSound();
+                        updateRel('piggy', 'trust', 2);
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Piggy benar. Kacamatanya penting. Kita bisa mencari cara lain.' },
+                            { type: 'dialog', speaker: 'piggy', text: 'Terima kasih... aku sangat menghargainya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 6; runEpisode(6); } }]);
+                    }
+                },
+                {
+                    text: 'Menawarkan bantuan untuk mencari kayu',
+                    action: () => {
+                        playClickSound();
+                        updateRel('group', 2);
+                        render([
+                            { type: 'dialog', speaker: 'ralph', text: 'Ide bagus. Kita butuh banyak kayu kering.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 6; runEpisode(6); } }]);
+                    }
+                },
+                {
+                    text: 'Diam dan mengamati',
+                    action: () => {
+                        playClickSound();
+                        render([
+                            { type: 'narator', text: 'Kau memilih untuk diam. Kadang lebih baik melihat bagaimana dinamika kelompok berjalan.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 6; runEpisode(6); } }]);
+                    }
+                }
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 6: MENJELAJAHI PULAU -----
+        function episode6() {
+            const content = [
+                { type: 'narator', text: 'Dengan api yang sudah menyala, sebagian orang memutuskan untuk menjelajahi pulau. Siapa yang ingin kamu ajak?' },
+            ];
+
+            const choices = [
+                {
+                    text: 'Menjelajah dengan Ralph',
+                    action: () => {
+                        playClickSound();
+                        updateRel('ralph', 'friendship', 2);
+                        render([
+                            { type: 'dialog', speaker: 'ralph', text: 'Aku suka menjelajah. Ini mengingatkanku pada tanggung jawab. Kita harus mengenal pulau ini dengan baik.' },
+                            { type: 'narator', text: 'Ralph berbicara tentang kepemimpinan dan bagaimana dia merasa bertanggung jawab pada semua orang.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                },
+                {
+                    text: 'Menjelajah dengan Piggy',
+                    action: () => {
+                        playClickSound();
+                        updateRel('piggy', 'friendship', 2);
+                        render([
+                            { type: 'dialog', speaker: 'piggy', text: 'Aku punya rencana. Kita harus mencatat semua yang kita temukan.' },
+                            { type: 'narator', text: 'Piggy selalu berpikir ke depan. Dia ingin semuanya terorganisir.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                },
+                {
+                    text: 'Menjelajah dengan Simon',
+                    action: () => {
+                        playClickSound();
+                        updateRel('simon', 'friendship', 2);
+                        render([
+                            { type: 'dialog', speaker: 'simon', text: 'Pulau ini indah... tapi aku merasa ada sesuatu yang lebih dalam di sini.' },
+                            { type: 'narator', text: 'Simon berbicara tentang alam dan bagaimana dia merasakan hubungan spiritual dengan pulau ini.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                },
+                {
+                    text: 'Menjelajah dengan Jack',
+                    action: () => {
+                        playClickSound();
+                        updateRel('jack', 'friendship', 2);
+                        render([
+                            { type: 'dialog', speaker: 'jack', text: 'Kita harus mencari sumber daya. Ini tentang kepemimpinan dan bertahan hidup.' },
+                            { type: 'narator', text: 'Jack berbicara dengan penuh gairah tentang bagaimana dia bisa memimpin kelompok.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                },
+                {
+                    text: 'Menjelajah dengan Roger',
+                    action: () => {
+                        playClickSound();
+                        updateRel('roger', 'friendship', 2);
+                        render([
+                            { type: 'dialog', speaker: 'roger', text: 'Ada sesuatu di pulau ini... sesuatu yang tidak biasa.' },
+                            { type: 'narator', text: 'Roger berbicara dengan suara rendah. Matanya selalu mengawasi sekeliling.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                },
+                {
+                    text: 'Menjelajah dengan Maurice',
+                    action: () => {
+                        playClickSound();
+                        updateRel('maurice', 'friendship', 2);
+                        render([
+                            { type: 'dialog', speaker: 'maurice', text: 'Ayo kita cari sesuatu yang keren! Mungkin ada harta karun!' },
+                            { type: 'narator', text: 'Maurice selalu bisa membuatmu tertawa bahkan dalam situasi sulit.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                },
+                {
+                    text: 'Menjelajah dengan Sam dan Eric',
+                    action: () => {
+                        playClickSound();
+                        updateRel('sam', 'friendship', 1);
+                        updateRel('eric', 'friendship', 1);
+                        render([
+                            { type: 'dialog', speaker: 'sam', text: 'Kami selalu bersama! Ini petualangan yang seru.' },
+                            { type: 'dialog', speaker: 'eric', text: 'Ya... kami akan menjaga satu sama lain.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 7; runEpisode(7); } }]);
+                    }
+                }
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 7: KONFLIK RALPH DAN JACK -----
+        function episode7() {
+            const content = [
+                { type: 'narator', text: 'Konflik antara Ralph dan Jack semakin memuncak. Mereka bertengkar tentang cara memimpin kelompok.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita harus tetap teratur! Aturan adalah yang paling penting.' },
+                { type: 'dialog', speaker: 'jack', text: 'Aturan? Kita butuh kekuatan! Kita harus berburu dan bertahan!' },
+                { type: 'dialog', speaker: 'piggy', text: 'Tolong... jangan bertengkar.' },
+                { type: 'dialog', speaker: 'simon', text: 'Mungkin kita bisa... menemukan jalan tengah?' },
+                { type: 'narator', text: 'Semua orang menatapmu. Mereka menunggu keputusanmu.' },
+            ];
+
+            const choices = [
+                {
+                    text: 'Mendukung Ralph',
+                    action: () => {
+                        playClickSound();
+                        updateRel('ralph', 'trust', 2);
+                        gameState.flags.ep7_choice = 'ralph';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Ralph benar. Kita butuh aturan agar tidak kacau.' },
+                            { type: 'dialog', speaker: 'ralph', text: 'Terima kasih. Aku butuh orang yang bisa diajak kerja sama.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 8; runEpisode(8); } }]);
+                    }
+                },
+                {
+                    text: 'Mendukung Jack',
+                    action: () => {
+                        playClickSound();
+                        updateRel('jack', 'trust', 2);
+                        gameState.flags.ep7_choice = 'jack';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Jack punya visi. Kita butuh tindakan, bukan hanya aturan.' },
+                            { type: 'dialog', speaker: 'jack', text: 'Kau mengerti! Kita akan bertahan hidup dengan cara ini.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 8; runEpisode(8); } }]);
+                    }
+                },
+                {
+                    text: 'Mencoba mendamaikan',
+                    action: () => {
+                        playClickSound();
+                        updateRel('group', 2);
+                        gameState.flags.ep7_choice = 'peace';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Kalian berdua benar. Kita butuh aturan DAN tindakan.' },
+                            { type: 'dialog', speaker: 'simon', text: 'Aku setuju... kita bisa melakukan keduanya.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 8; runEpisode(8); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Piggy',
+                    action: () => {
+                        playClickSound();
+                        updateRel('piggy', 'trust', 2);
+                        gameState.flags.ep7_choice = 'piggy';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Piggy, kau punya ide. Apa yang kau pikirkan?' },
+                            { type: 'dialog', speaker: 'piggy', text: 'Kita bisa... membuat jadwal. Semua orang mendapat giliran.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 8; runEpisode(8); } }]);
+                    }
+                },
+                {
+                    text: 'Membantu Simon',
+                    action: () => {
+                        playClickSound();
+                        updateRel('simon', 'trust', 2);
+                        gameState.flags.ep7_choice = 'simon';
+                        render([
+                            { type: 'dialog', speaker: 'player', text: 'Simon, apa yang kau pikirkan?' },
+                            { type: 'dialog', speaker: 'simon', text: 'Mungkin kita semua butuh... waktu untuk merenung.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 8; runEpisode(8); } }]);
+                    }
+                },
+                {
+                    text: 'Tidak ikut campur',
+                    action: () => {
+                        playClickSound();
+                        render([
+                            { type: 'narator', text: 'Kau memilih untuk tidak ikut campur. Terkadang orang harus menyelesaikan masalahnya sendiri.' }
+                        ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 8; runEpisode(8); } }]);
+                    }
+                }
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 8: ACARA PRIBADI -----
+        function episode8() {
+            // Determine which character has highest heart
+            let maxHeart = 0;
+            let maxKey = 'ralph';
+            for (const [key, rel] of Object.entries(gameState.relationships)) {
+                if (rel.heart > maxHeart) {
+                    maxHeart = rel.heart;
+                    maxKey = key;
+                }
+            }
+
+            const name = getFormattedName(maxKey);
+            const content = [
+                { type: 'narator', text: `Kau merasakan adanya ikatan khusus dengan ${name}. Saat sedang sendiri, ${name} mendekatimu.` },
+                { type: 'dialog', speaker: maxKey, text: `Hei... aku ingin berbicara denganmu. Kau adalah orang yang bisa aku percaya di sini.` },
+                { type: 'narator', text: `${name} membuka hati. Ini adalah momen pribadi yang menunjukkan kepercayaan yang mulai tumbuh.` },
+            ];
+
+            const specialDialogs = {
+                'simon': 'Aku merasa kau mengerti aku, lebih dari yang lain. Di sini, di pulau ini, aku merasa... tenang bersamamu.',
+                'jack': 'Kau berbeda dari yang lain. Kau tidak takut untuk berbicara dengan jujur. Aku menghargai itu.',
+                'ralph': 'Tanggung jawab ini berat. Tapi dengan orang seperti kau di sisiku, aku merasa bisa melewati ini.',
+                'piggy': 'Aku jarang diperlakukan dengan baik. Tapi kau... kau selalu mendengarkan. Itu berarti banyak bagiku.',
+                'maurice': 'Hei, aku tahu aku sering bercanda. Tapi denganmu, aku bisa menjadi diriku yang sebenarnya.',
+                'roger': 'Aku tidak suka bicara banyak. Tapi denganmu... aku merasa aman.',
+                'sam': 'Kau membuatku merasa tidak sendirian. Itu penting bagiku.',
+                'eric': 'Aku selalu merasa tidak percaya diri. Tapi kau membuatku merasa... berharga.'
+            };
+
+            const dialog = specialDialogs[maxKey] || 'Terima kasih telah menjadi teman yang baik.';
+            
+            render([
+                ...content,
+                { type: 'dialog', speaker: maxKey, text: dialog }
+            ], [
+                { text: 'Mendengarkan dengan seksama', action: () => {
+                    playClickSound();
+                    updateRel(maxKey, 'trust', 2);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: 'Aku di sini untukmu. Kau bisa percaya padaku.' },
+                        { type: 'dialog', speaker: maxKey, text: 'Terima kasih... itu berarti segalanya.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 9; runEpisode(9); } }]);
+                }},
+                { text: 'Mengatakan bahwa kau juga merasa dekat', action: () => {
+                    playClickSound();
+                    updateRel(maxKey, 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: 'Aku juga merasa dekat denganmu. Kau istimewa.' },
+                        { type: 'dialog', speaker: maxKey, text: '...Aku tidak tahu harus berkata apa. Terima kasih.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 9; runEpisode(9); } }]);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 9: BADAI -----
+        function episode9() {
+            const content = [
+                { type: 'narator', text: 'Badai besar datang tiba-tiba. Angin kencang dan hujan deras menghantam pulau. Kelompok terpisah dalam kepanikan.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita harus mencari yang lain! Siapa yang kau cari terlebih dahulu?' },
+                { type: 'narator', text: 'Kau harus memilih siapa yang akan kau selamatkan terlebih dahulu. Keputusan ini akan memengaruhi hubungan selamanya.' },
+            ];
+
+            const choices = [
+                { text: 'Mencari Ralph', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'trust', 2);
+                    gameState.flags.ep9_saved = 'ralph';
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Kau datang! Aku... aku tidak tahu harus berkata apa.' },
+                        { type: 'narator', text: 'Ralph terlihat lega. Kau menyelamatkannya dari badai.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Piggy', action: () => {
+                    playClickSound();
+                    updateRel('piggy', 'trust', 2);
+                    gameState.flags.ep9_saved = 'piggy';
+                    render([
+                        { type: 'dialog', speaker: 'piggy', text: 'Oh terima kasih! Aku sangat ketakutan.' },
+                        { type: 'narator', text: 'Piggy hampir menangis karena lega.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Simon', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'trust', 2);
+                    gameState.flags.ep9_saved = 'simon';
+                    render([
+                        { type: 'dialog', speaker: 'simon', text: 'Kau mencariku... terima kasih. Aku tahu kau akan datang.' },
+                        { type: 'narator', text: 'Simon tersenyum lembut meskipun dalam badai.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Jack', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'trust', 2);
+                    gameState.flags.ep9_saved = 'jack';
+                    render([
+                        { type: 'dialog', speaker: 'jack', text: 'Kau mencariku? Aku... aku tidak menyangka.' },
+                        { type: 'narator', text: 'Jack terlihat terkejut. Ada sisi lembut yang jarang terlihat.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Maurice', action: () => {
+                    playClickSound();
+                    updateRel('maurice', 'trust', 2);
+                    gameState.flags.ep9_saved = 'maurice';
+                    render([
+                        { type: 'dialog', speaker: 'maurice', text: 'Hei! Kau mencariku! Aku tahu kau peduli!' },
+                        { type: 'narator', text: 'Maurice tertawa meskipun basah kuyup.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Roger', action: () => {
+                    playClickSound();
+                    updateRel('roger', 'trust', 2);
+                    gameState.flags.ep9_saved = 'roger';
+                    render([
+                        { type: 'dialog', speaker: 'roger', text: '...Kau datang. Kenapa?' },
+                        { type: 'narator', text: 'Roger terlihat bingung, tapi ada kehangatan di matanya.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Sam', action: () => {
+                    playClickSound();
+                    updateRel('sam', 'trust', 2);
+                    gameState.flags.ep9_saved = 'sam';
+                    render([
+                        { type: 'dialog', speaker: 'sam', text: 'Kau datang! Aku tahu kita berteman!' },
+                        { type: 'narator', text: 'Sam memelukmu erat.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }},
+                { text: 'Mencari Eric', action: () => {
+                    playClickSound();
+                    updateRel('eric', 'trust', 2);
+                    gameState.flags.ep9_saved = 'eric';
+                    render([
+                        { type: 'dialog', speaker: 'eric', text: 'Kau... kau mencariku? Aku tidak percaya.' },
+                        { type: 'narator', text: 'Eric terlihat sangat terharu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 10; runEpisode(10); } }]);
+                }}
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 10: PILIHAN SAHABAT TERDEKAT -----
+        function episode10() {
+            const content = [
+                { type: 'narator', text: 'Badai telah reda. Kelompok perlahan berkumpul kembali. Saatnya memilih siapa yang paling ingin kamu bantu ke depannya.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita harus tetap bersama. Tapi siapa yang paling kau percaya?' },
+            ];
+
+            const choices = [
+                { text: 'Ralph', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'ralph';
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Aku akan selalu mengingat ini. Kau sahabatku.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Piggy', action: () => {
+                    playClickSound();
+                    updateRel('piggy', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'piggy';
+                    render([
+                        { type: 'dialog', speaker: 'piggy', text: 'Aku tidak pernah punya teman seperti kau. Terima kasih.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Simon', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'simon';
+                    render([
+                        { type: 'dialog', speaker: 'simon', text: 'Kau mengerti aku. Itu langka.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Jack', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'jack';
+                    render([
+                        { type: 'dialog', speaker: 'jack', text: 'Kau punya keberanian. Aku menghormatimu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Maurice', action: () => {
+                    playClickSound();
+                    updateRel('maurice', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'maurice';
+                    render([
+                        { type: 'dialog', speaker: 'maurice', text: 'Kita akan selalu tertawa bersama!' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Roger', action: () => {
+                    playClickSound();
+                    updateRel('roger', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'roger';
+                    render([
+                        { type: 'dialog', speaker: 'roger', text: '...Kau bisa percaya padaku.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Sam', action: () => {
+                    playClickSound();
+                    updateRel('sam', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'sam';
+                    render([
+                        { type: 'dialog', speaker: 'sam', text: 'Kau sahabat terbaik!' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }},
+                { text: 'Eric', action: () => {
+                    playClickSound();
+                    updateRel('eric', 'friendship', 3);
+                    gameState.flags.ep10_choice = 'eric';
+                    render([
+                        { type: 'dialog', speaker: 'eric', text: 'Aku... aku merasa percaya diri denganmu di sisiku.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 11; runEpisode(11); } }]);
+                }}
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 11: PERPECAHAN KELOMPOK -----
+        function episode11() {
+            const content = [
+                { type: 'narator', text: 'Kelompok mulai berbeda pendapat. Ralph ingin tetap terorganisir, Jack ingin lebih banyak kebebasan, Simon ingin kedamaian, dan Piggy ingin rencana yang matang.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita butuh kepemimpinan yang jelas.' },
+                { type: 'dialog', speaker: 'jack', text: 'Kita butuh kebebasan!' },
+                { type: 'dialog', speaker: 'simon', text: 'Kita butuh ketenangan...' },
+                { type: 'dialog', speaker: 'piggy', text: 'Kita butuh rencana!' },
+                { type: 'narator', text: 'Sekarang saatnya memilih siapa yang akan kau bantu.' },
+            ];
+
+            const choices = [
+                { text: 'Membantu Ralph', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'trust', 2);
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Dengan bantuanmu, kita bisa menjaga ketertiban.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 12; runEpisode(12); } }]);
+                }},
+                { text: 'Membantu Jack', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'trust', 2);
+                    render([
+                        { type: 'dialog', speaker: 'jack', text: 'Kau adalah orang yang tepat untuk diajak kerja sama.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 12; runEpisode(12); } }]);
+                }},
+                { text: 'Membantu Simon', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'trust', 2);
+                    render([
+                        { type: 'dialog', speaker: 'simon', text: 'Kau selalu membawa kedamaian.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 12; runEpisode(12); } }]);
+                }},
+                { text: 'Membantu Piggy', action: () => {
+                    playClickSound();
+                    updateRel('piggy', 'trust', 2);
+                    render([
+                        { type: 'dialog', speaker: 'piggy', text: 'Terima kasih. Rencanaku akan berhasil dengan bantuanmu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 12; runEpisode(12); } }]);
+                }}
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 12: RAHASIA PULAU -----
+        function episode12() {
+            const highest = getHighestRel();
+            const name = getFormattedName(highest);
+            const content = [
+                { type: 'narator', text: `Kau dan ${name} menemukan sesuatu yang tidak biasa di tengah hutan. Sebuah gua dengan ukiran-ukiran kuno.` },
+                { type: 'dialog', speaker: highest, text: `Ini... tidak biasa. Aku tidak pernah melihat sesuatu seperti ini.` },
+            ];
+
+            const exploreDialogs = {
+                'simon': 'Aku merasakan kedamaian di sini. Seperti pulau ini menyimpan rahasia.',
+                'jack': 'Ini tanda! Ada sesuatu yang penting di sini. Kita harus menyelidikinya!',
+                'roger': 'Aku mencurigai sesuatu. Hati-hati.',
+                'piggy': 'Ini menarik secara ilmiah. Kita harus mencatat semua ini.',
+                'ralph': 'Apakah ini aman? Kita harus memikirkan keselamatan kelompok.',
+                'maurice': 'Keren! Mungkin ini adalah harta karun bajak laut!',
+                'sam': 'Wow! Ini seperti dalam film!',
+                'eric': 'Aku... agak takut. Tapi denganmu di sini, aku merasa lebih berani.'
+            };
+
+            const dialog = exploreDialogs[highest] || 'Ini sangat menarik.';
+
+            render([
+                ...content,
+                { type: 'dialog', speaker: highest, text: dialog }
+            ], [
+                { text: 'Menyelidiki lebih dalam', action: () => {
+                    playClickSound();
+                    updateRel(highest, 'trust', 2);
+                    render([
+                        { type: 'narator', text: `Kau dan ${name} menjelajahi gua dengan hati-hati. Ada ukiran yang menceritakan tentang pulau ini.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 13; runEpisode(13); } }]);
+                }},
+                { text: 'Kembali ke kelompok dan memberi tahu', action: () => {
+                    playClickSound();
+                    updateRel('group', 2);
+                    render([
+                        { type: 'narator', text: 'Kau memutuskan untuk kembali dan memberi tahu yang lain. Semua orang terkejut dengan penemuan ini.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 13; runEpisode(13); } }]);
+                }},
+                { text: 'Menjaga rahasia ini', action: () => {
+                    playClickSound();
+                    updateRel(highest, 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: highest, text: 'Kau menyimpan rahasia ini? Aku... menghargai itu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 13; runEpisode(13); } }]);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 13: KEPUTUSAN BESAR -----
+        function episode13() {
+            const content = [
+                { type: 'narator', text: 'Penemuan gua membuat kelompok terbagi. Ada yang ingin mengeksplorasi lebih jauh, ada yang ingin tetap fokus pada penyelamatan.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita harus tetap fokus pada penyelamatan. Gua bisa menunggu.' },
+                { type: 'dialog', speaker: 'jack', text: 'Tidak! Gua ini mungkin kunci untuk bertahan hidup!' },
+                { type: 'narator', text: 'Siapa yang akan kau percaya?' },
+            ];
+
+            const choices = [
+                { text: 'Mempercayai Ralph', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'trust', 3);
+                    gameState.flags.ep13_choice = 'ralph';
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Kau membuat keputusan yang bijak.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 14; runEpisode(14); } }]);
+                }},
+                { text: 'Mempercayai Jack', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'trust', 3);
+                    gameState.flags.ep13_choice = 'jack';
+                    render([
+                        { type: 'dialog', speaker: 'jack', text: 'Kau melihat potensinya. Bagus.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 14; runEpisode(14); } }]);
+                }},
+                { text: 'Mempercayai Simon', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'trust', 3);
+                    gameState.flags.ep13_choice = 'simon';
+                    render([
+                        { type: 'dialog', speaker: 'simon', text: 'Terima kasih telah mendengarkanku.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 14; runEpisode(14); } }]);
+                }},
+                { text: 'Mempercayai Piggy', action: () => {
+                    playClickSound();
+                    updateRel('piggy', 'trust', 3);
+                    gameState.flags.ep13_choice = 'piggy';
+                    render([
+                        { type: 'dialog', speaker: 'piggy', text: 'Aku punya rencana yang matang.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 14; runEpisode(14); } }]);
+                }},
+                { text: 'Mencari pendapat semua', action: () => {
+                    playClickSound();
+                    updateRel('group', 2);
+                    render([
+                        { type: 'narator', text: 'Kau mengumpulkan semua pendapat. Keputusan kelompok lebih kuat.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 14; runEpisode(14); } }]);
+                }}
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 14: HARI TERAKHIR DI PULAU -----
+        function episode14() {
+            const content = [
+                { type: 'narator', text: 'Hari-hari di pulau mulai terasa seperti akhir. Semua orang merasakan bahwa pertolongan akan segera datang.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita hampir sampai. Aku bisa merasakannya.' },
+                { type: 'narator', text: 'Setiap karakter mendekatimu untuk berbicara. Mereka mengingat semua yang telah kalian lalui bersama.' },
+            ];
+
+            // Show special conversations based on relationship levels
+            const highRelations = [];
+            for (const [key, rel] of Object.entries(gameState.relationships)) {
+                if (rel.heart + rel.trust + rel.friendship >= 15) {
+                    highRelations.push(key);
+                }
+            }
+
+            if (highRelations.length === 0) {
+                render([
+                    ...content,
+                    { type: 'narator', text: 'Tidak ada hubungan yang terlalu dalam. Semua orang hanya mengucapkan selamat tinggal biasa.' }
+                ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 15; runEpisode(15); } }]);
+                return;
+            }
+
+            const first = highRelations[0];
+            const name = getFormattedName(first);
+            render([
+                ...content,
+                { type: 'dialog', speaker: first, text: `Aku tidak akan melupakan semua yang telah kita lalui. Kau adalah orang yang istimewa.` }
+            ], [
+                { text: 'Mengatakan bahwa kau juga tidak akan melupakan', action: () => {
+                    playClickSound();
+                    updateRel(first, 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: 'Aku juga tidak akan pernah melupakanmu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 15; runEpisode(15); } }]);
+                }},
+                { text: 'Memeluk mereka', action: () => {
+                    playClickSound();
+                    updateRel(first, 'heart', 3);
+                    render([
+                        { type: 'narator', text: `Kau memeluk ${name}. Semua yang telah kalian lalui terasa begitu nyata.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 15; runEpisode(15); } }]);
+                }},
+                { text: 'Hanya tersenyum dan mengangguk', action: () => {
+                    playClickSound();
+                    render([
+                        { type: 'narator', text: 'Kau tersenyum. Terkadang kata-kata tidak diperlukan.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 15; runEpisode(15); } }]);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 15: PENYELAMATAN -----
+        function episode15() {
+            const content = [
+                { type: 'narator', text: 'Kapal penyelamat akhirnya datang! Semua orang berlari ke pantai dengan penuh harapan.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Kita selamat! Kita benar-benar selamat!' },
+                { type: 'dialog', speaker: 'piggy', text: 'Aku tidak percaya... kita berhasil.' },
+                { type: 'dialog', speaker: 'simon', text: 'Terima kasih untuk segalanya.' },
+                { type: 'dialog', speaker: 'jack', text: 'Kita semua selamat. Itu yang penting.' },
+                { type: 'narator', text: 'Semua orang naik ke kapal. Pengalaman di pulau telah mengubah kalian selamanya.' },
+            ];
+
+            // Check if all saved
+            const allKeys = ['ralph', 'piggy', 'simon', 'jack', 'maurice', 'roger', 'sam', 'eric'];
+            let allSaved = true;
+            for (const key of allKeys) {
+                const rel = getRel(key);
+                if (rel.heart + rel.trust + rel.friendship < 5) {
+                    allSaved = false;
+                    break;
+                }
+            }
+
+            if (allSaved) {
+                gameState.flags.all_saved = true;
+                content.push(
+                    { type: 'narator', text: '🌟 SEMUA SELAMAT! Setiap orang berhasil diselamatkan. Ini adalah kemenangan bagi kalian semua.' }
+                );
+            }
+
+            render(content, [
+                { text: 'Kembali ke kehidupan normal', action: () => {
+                    playClickSound();
+                    gameState.episode = 16;
+                    runEpisode(16);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 16: KEMBALI KE RUMAH -----
+        function episode16() {
+            const highest = getHighestRel();
+            const name = getFormattedName(highest);
+            const content = [
+                { type: 'narator', text: 'Kembali ke rumah terasa aneh. Segalanya terlihat sama, tapi kau berbeda.' },
+                { type: 'dialog', speaker: 'player', text: 'Aku tidak tahu harus mulai dari mana.' },
+                { type: 'dialog', speaker: highest, text: `Aku juga. Tapi aku senang kita bisa melalui ini bersama.` },
+                { type: 'narator', text: `Kau dan ${name} bertemu di depan rumah masing-masing. Ada kehangatan yang tersisa dari pulau.` },
+            ];
+
+            render(content, [
+                { text: 'Mengundang mereka masuk', action: () => {
+                    playClickSound();
+                    updateRel(highest, 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: highest, text: 'Aku... aku akan senang.' },
+                        { type: 'narator', text: `Kau dan ${name} menghabiskan waktu bersama. Bercerita tentang masa lalu dan masa depan.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 17; runEpisode(17); } }]);
+                }},
+                { text: 'Berjanji untuk bertemu di sekolah', action: () => {
+                    playClickSound();
+                    render([
+                        { type: 'dialog', speaker: highest, text: 'Aku akan menantikan itu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 17; runEpisode(17); } }]);
+                }},
+                { text: 'Mengucapkan selamat tinggal untuk saat ini', action: () => {
+                    playClickSound();
+                    render([
+                        { type: 'narator', text: 'Kau dan ${name} berpisah. Tapi kalian tahu ini bukan akhir.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 17; runEpisode(17); } }]);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 17: HARI PERTAMA DI SEKOLAH -----
+        function episode17() {
+            const content = [
+                { type: 'narator', text: 'Hari pertama kembali ke sekolah. Semua orang berkumpul. Suasana terasa aneh, tapi familiar.' },
+                { type: 'dialog', speaker: 'ralph', text: 'Aneh rasanya kembali ke sini. Tapi aku senang kita semua bisa.' },
+                { type: 'dialog', speaker: 'simon', text: 'Jack masih... memperlakukanku dengan buruk.' },
+                { type: 'narator', text: 'Simon terlihat sedih. Kau bisa melihat ketegangan antara Simon dan Jack.' },
+            ];
+
+            const choices = [
+                { text: 'Menemani Simon', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: 'Aku di sini untukmu, Simon.' },
+                        { type: 'dialog', speaker: 'simon', text: 'Terima kasih... aku sangat membutuhkan ini.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Berbicara dengan Jack', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'friendship', 1);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: 'Jack, bisakah kita bicara?' },
+                        { type: 'dialog', speaker: 'jack', text: 'Apa? Baiklah, cepat.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Mencoba mendamaikan Simon dan Jack', action: () => {
+                    playClickSound();
+                    updateRel('group', 2);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: 'Kalian berdua, bisakah kita akur?' },
+                        { type: 'dialog', speaker: 'simon', text: 'Aku mau.' },
+                        { type: 'dialog', speaker: 'jack', text: 'Hmph. Baiklah.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Menghabiskan waktu dengan Ralph', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Senang melihatmu di sini. Kita harus tetap bersama.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Berbicara dengan Piggy', action: () => {
+                    playClickSound();
+                    updateRel('piggy', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'piggy', text: 'Kembali ke sekolah... aku tidak tahu bagaimana harus bertindak.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Menemani Maurice', action: () => {
+                    playClickSound();
+                    updateRel('maurice', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'maurice', text: 'Ayo kita buat hari ini menyenangkan!' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Menemani Sam', action: () => {
+                    playClickSound();
+                    updateRel('sam', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'sam', text: 'Aku senang kita semua kembali!' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Menemani Eric', action: () => {
+                    playClickSound();
+                    updateRel('eric', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'eric', text: 'Aku masih merasa canggung... tapi denganmu, aku lebih baik.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }},
+                { text: 'Berbicara dengan Roger', action: () => {
+                    playClickSound();
+                    updateRel('roger', 'friendship', 1);
+                    render([
+                        { type: 'dialog', speaker: 'roger', text: '...Kau bicara padaku?' },
+                        { type: 'narator', text: 'Roger terlihat terkejut.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 18; runEpisode(18); } }]);
+                }}
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 18: ADAPTASI -----
+        function episode18() {
+            const content = [
+                { type: 'narator', text: 'Semua orang berusaha kembali menjadi siswa biasa. Tapi setiap orang memiliki masalahnya sendiri.' },
+                { type: 'narator', text: 'Simon sulit melupakan pengalaman di pulau. Jack sulit mengendalikan emosinya. Roger semakin tertutup.' },
+                { type: 'narator', text: 'Maurice menggunakan humor untuk menghadapi keadaan. Sam berusaha kembali ceria. Eric berusaha menjadi lebih percaya diri.' },
+                { type: 'narator', text: 'Ralph merasa bertanggung jawab terhadap semuanya. Piggy berusaha kembali menjalani kehidupan normal.' },
+            ];
+
+            const highest = getHighestRel();
+            const name = getFormattedName(highest);
+
+            render([
+                ...content,
+                { type: 'dialog', speaker: highest, text: `Aku tahu ini sulit bagi semua orang. Tapi aku senang kau ada di sini, ${name}.` }
+            ], [
+                { text: 'Membantu Simon mengatasi masa lalunya', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: 'simon', text: 'Terima kasih sudah mendengarkan.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 19; runEpisode(19); } }]);
+                }},
+                { text: 'Membantu Jack mengendalikan emosi', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: 'jack', text: 'Aku... berusaha.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 19; runEpisode(19); } }]);
+                }},
+                { text: 'Menghibur Maurice', action: () => {
+                    playClickSound();
+                    updateRel('maurice', 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: 'maurice', text: 'Kau tahu, humor adalah senjataku.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 19; runEpisode(19); } }]);
+                }},
+                { text: 'Mendukung Sam dan Eric', action: () => {
+                    playClickSound();
+                    updateRel('sam', 'heart', 1);
+                    updateRel('eric', 'heart', 1);
+                    render([
+                        { type: 'dialog', speaker: 'sam', text: 'Kami akan baik-baik saja!' },
+                        { type: 'dialog', speaker: 'eric', text: 'Ya... dengan bantuanmu.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 19; runEpisode(19); } }]);
+                }},
+                { text: 'Membantu Roger membuka diri', action: () => {
+                    playClickSound();
+                    updateRel('roger', 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: 'roger', text: '...Aku tidak terbiasa dengan ini.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 19; runEpisode(19); } }]);
+                }},
+                { text: 'Bersama Ralph dan Piggy merencanakan masa depan', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'heart', 1);
+                    updateRel('piggy', 'heart', 1);
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Kita harus tetap bersama.' },
+                        { type: 'dialog', speaker: 'piggy', text: 'Aku setuju.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 19; runEpisode(19); } }]);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 19: ACARA SEKOLAH -----
+        function episode19() {
+            const content = [
+                { type: 'narator', text: 'Sekolah mengadakan acara untuk menyambut kembali para siswa. Ada banyak kegiatan dan permainan.' },
+                { type: 'dialog', speaker: 'maurice', text: 'Ini seperti festival! Ayo kita nikmati!' },
+                { type: 'narator', text: 'Siapa yang ingin kau temani selama acara?' },
+            ];
+
+            const choices = [
+                { text: 'Menemani Ralph', action: () => {
+                    playClickSound();
+                    updateRel('ralph', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'ralph', text: 'Acara ini mengingatkanku pada hal-hal sederhana. Aku senang kau di sini.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }},
+                { text: 'Menemani Piggy', action: () => {
+                    playClickSound();
+                    updateRel('piggy', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'piggy', text: 'Aku tidak pernah menyukai acara seperti ini. Tapi denganmu... terasa lebih baik.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }},
+                { text: 'Menemani Simon', action: () => {
+                    playClickSound();
+                    updateRel('simon', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'simon', text: 'Aku lebih suka tempat yang tenang. Tapi bersama mu, ini menyenangkan.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }},
+                { text: 'Menemani Jack', action: () => {
+                    playClickSound();
+                    updateRel('jack', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'jack', text: 'Aku tidak suka acara seperti ini. Tapi kau membuatnya menarik.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }},
+                { text: 'Menemani Maurice', action: () => {
+                    playClickSound();
+                    updateRel('maurice', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'maurice', text: 'Ini saatnya bersenang-senang!' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }},
+                { text: 'Menemani Roger', action: () => {
+                    playClickSound();
+                    updateRel('roger', 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'roger', text: '...Aku tidak suka keramaian. Tapi denganmu... aku bisa mencoba.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }},
+                { text: 'Menemani Sam dan Eric', action: () => {
+                    playClickSound();
+                    updateRel('sam', 'friendship', 1);
+                    updateRel('eric', 'friendship', 1);
+                    render([
+                        { type: 'dialog', speaker: 'sam', text: 'Ayo kita bermain bersama!' },
+                        { type: 'dialog', speaker: 'eric', text: 'Ini lebih baik daripada di pulau.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 20; runEpisode(20); } }]);
+                }}
+            ];
+
+            render(content, choices);
+        }
+
+        // ----- EPISODE 20: RUTE MULAI TERKUNCI -----
+        function episode20() {
+            const highest = getHighestRel();
+            const name = getFormattedName(highest);
+            const route = highest;
+            gameState.currentRoute = route;
+            gameState.flags[`${route}_route`] = true;
+
+            const routeMessages = {
+                'simon': 'Rute Simon aktif. Cerita akan fokus pada hubunganmu dengan Simon.',
+                'jack': 'Rute Jack aktif. Cerita akan fokus pada hubunganmu dengan Jack.',
+                'roger': 'Rute Roger aktif. Cerita akan fokus pada hubunganmu dengan Roger.',
+                'maurice': 'Rute Maurice aktif. Cerita akan fokus pada hubunganmu dengan Maurice.',
+                'sam': 'Rute Sam aktif. Cerita akan fokus pada hubunganmu dengan Sam.',
+                'eric': 'Rute Eric aktif. Cerita akan fokus pada hubunganmu dengan Eric.',
+                'ralph': 'Rute Ralph aktif. Cerita akan fokus pada hubunganmu dengan Ralph.',
+                'piggy': 'Rute Piggy aktif. Cerita akan fokus pada hubunganmu dengan Piggy.',
+            };
+
+            const msg = routeMessages[route] || `Rute ${name} aktif.`;
+
+            const content = [
+                { type: 'narator', text: `❤️ Hubungan dengan ${name} sangat kuat. Kau merasa ada ikatan khusus.` },
+                { type: 'narator', text: msg },
+                { type: 'dialog', speaker: route, text: `Aku merasa kita semakin dekat. Kau adalah orang yang penting bagiku.` },
+            ];
+
+            render(content, [
+                { text: `Menghabiskan lebih banyak waktu dengan ${name}`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 2);
+                    render([
+                        { type: 'dialog', speaker: route, text: `Aku senang kau memilihku.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 21; runEpisode(21); } }]);
+                }},
+                { text: 'Melihat bagaimana hubungan dengan yang lain', action: () => {
+                    playClickSound();
+                    render([
+                        { type: 'narator', text: 'Kau melihat sekeliling. Semua orang mulai menemukan jalannya masing-masing.' }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 21; runEpisode(21); } }]);
+                }}
+            ]);
+        }
+
+        // ----- EPISODE 21-25: RUTE SIMON (dan lain-lain) -----
+        // Karena banyak rute, kita akan membuat fungsi umum untuk rute
+        function routeEpisode(ep, route, routeData) {
+            const name = getFormattedName(route);
+            const data = routeData[ep] || {
+                title: `Episode ${ep}`,
+                narator: `Cerita dengan ${name} berlanjut...`,
+                dialog: `${name} berbicara denganmu.`,
+                choices: [
+                    { text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = ep + 1; runEpisode(ep + 1); } }
+                ]
+            };
+
+            const content = [
+                { type: 'narator', text: `📖 ${data.title}` },
+                { type: 'narator', text: data.narator },
+                { type: 'dialog', speaker: route, text: data.dialog }
+            ];
+
+            if (data.extraNarator) {
+                content.push({ type: 'narator', text: data.extraNarator });
+            }
+
+            render(content, data.choices);
+        }
+
+        // Definisi rute untuk 21-40
+        function getRouteData(route) {
+            const name = getFormattedName(route);
+            const baseData = {
+                21: {
+                    title: `${name} Kesulitan Menyesuaikan Diri`,
+                    narator: `${name} masih berjuang dengan masa lalu. Tapi kau ada di sana untuknya.`,
+                    dialog: `Aku tidak tahu bagaimana harus menjadi normal lagi.`,
+                    choices: [
+                        { text: 'Mendengarkan dengan sabar', action: () => { playClickSound(); updateRel(route, 'trust', 2); gameState.episode = 22; runEpisode(22); } },
+                        { text: 'Menawarkan bantuan', action: () => { playClickSound(); updateRel(route, 'heart', 2); gameState.episode = 22; runEpisode(22); } }
+                    ]
+                },
+                22: {
+                    title: `Menemani ${name}`,
+                    narator: `Kau menghabiskan waktu bersama ${name}. Perlahan, ${name} mulai terbuka.`,
+                    dialog: `Aku... senang kau di sini.`,
+                    choices: [
+                        { text: 'Berbicara tentang masa lalu', action: () => { playClickSound(); updateRel(route, 'trust', 2); gameState.episode = 23; runEpisode(23); } },
+                        { text: 'Berbicara tentang masa depan', action: () => { playClickSound(); updateRel(route, 'heart', 2); gameState.episode = 23; runEpisode(23); } }
+                    ]
+                },
+                23: {
+                    title: `Konflik dengan Orang Lain`,
+                    narator: `${name} berkonflik dengan seseorang. Kau harus memilih sisi.`,
+                    dialog: `Aku tidak bisa terus seperti ini.`,
+                    choices: [
+                        { text: 'Membela ${name}', action: () => { playClickSound(); updateRel(route, 'trust', 3); gameState.episode = 24; runEpisode(24); } },
+                        { text: 'Mencoba mendamaikan', action: () => { playClickSound(); updateRel('group', 2); gameState.episode = 24; runEpisode(24); } }
+                    ]
+                },
+                24: {
+                    title: `Percakapan Pribadi`,
+                    narator: `${name} menceritakan pengalaman pribadinya. Hubungan kalian semakin dalam.`,
+                    dialog: `Hanya kau yang tahu ini.`,
+                    choices: [
+                        { text: 'Menjaga rahasianya', action: () => { playClickSound(); updateRel(route, 'trust', 3); gameState.episode = 25; runEpisode(25); } },
+                        { text: 'Memberi saran', action: () => { playClickSound(); updateRel(route, 'heart', 2); gameState.episode = 25; runEpisode(25); } }
+                    ]
+                },
+                25: {
+                    title: `Momen Spesial`,
+                    narator: `Kau dan ${name} berbagi momen yang tak terlupakan.`,
+                    dialog: `Aku tidak akan melupakan ini.`,
+                    choices: [
+                        { text: 'Mengatakan bahwa kau juga tidak akan melupakan', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 26; runEpisode(26); } },
+                        { text: 'Tersenyum dan menikmati momen', action: () => { playClickSound(); updateRel(route, 'friendship', 2); gameState.episode = 26; runEpisode(26); } }
+                    ]
+                },
+                26: {
+                    title: `Menghadapi Masalah`,
+                    narator: `${name} menghadapi masalah baru. Kau harus memutuskan bagaimana membantu.`,
+                    dialog: `Aku butuh bantuanmu.`,
+                    choices: [
+                        { text: 'Membantu langsung', action: () => { playClickSound(); updateRel(route, 'trust', 2); gameState.episode = 27; runEpisode(27); } },
+                        { text: 'Memberi saran dari jauh', action: () => { playClickSound(); updateRel(route, 'friendship', 1); gameState.episode = 27; runEpisode(27); } }
+                    ]
+                },
+                27: {
+                    title: `Keputusan Penting`,
+                    narator: `Kau harus membuat keputusan yang akan memengaruhi hubunganmu dengan ${name}.`,
+                    dialog: `Apa yang akan kau lakukan?`,
+                    choices: [
+                        { text: 'Tetap di sisi ${name}', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 28; runEpisode(28); } },
+                        { text: 'Memberi ruang', action: () => { playClickSound(); updateRel(route, 'trust', 1); gameState.episode = 28; runEpisode(28); } }
+                    ]
+                },
+                28: {
+                    title: `Kepercayaan Penuh`,
+                    narator: `${name} mulai mempercayaimu sepenuhnya. Ini adalah momen penting.`,
+                    dialog: `Aku percaya padamu.`,
+                    choices: [
+                        { text: 'Mengatakan bahwa kau juga percaya', action: () => { playClickSound(); updateRel(route, 'trust', 3); gameState.episode = 29; runEpisode(29); } },
+                        { text: 'Memeluk mereka', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 29; runEpisode(29); } }
+                    ]
+                },
+                29: {
+                    title: `Acara Sekolah`,
+                    narator: `Ada acara di sekolah. ${name} mengajakmu untuk menghadirinya bersama.`,
+                    dialog: `Mau datang denganku?`,
+                    choices: [
+                        { text: 'Tentu, aku mau', action: () => { playClickSound(); updateRel(route, 'heart', 2); gameState.episode = 30; runEpisode(30); } },
+                        { text: 'Maaf, aku ada urusan lain', action: () => { playClickSound(); updateRel(route, 'friendship', -1); gameState.episode = 30; runEpisode(30); } }
+                    ]
+                },
+                30: {
+                    title: `Perasaan yang Tumbuh`,
+                    narator: `Kau mulai menyadari bahwa perasaanmu terhadap ${name} lebih dari sekadar persahabatan.`,
+                    dialog: `Aku... aku suka berada di dekatmu.`,
+                    choices: [
+                        { text: 'Mengatakan bahwa kau juga merasakan hal yang sama', action: () => { playClickSound(); updateRel(route, 'heart', 5); gameState.flags.romance_confessed = true; gameState.episode = 31; runEpisode(31); } },
+                        { text: 'Diam dan tersenyum', action: () => { playClickSound(); updateRel(route, 'friendship', 2); gameState.episode = 31; runEpisode(31); } }
+                    ]
+                }
+            };
+
+            // Lanjutan 31-40
+            const extendedData = {
+                31: {
+                    title: `Hubungan yang Lebih Dekat`,
+                    narator: `Kalian semakin dekat. Setiap hari terasa istimewa bersama ${name}.`,
+                    dialog: `Aku senang kita bisa bersama seperti ini.`,
+                    choices: [
+                        { text: 'Menggandeng tangannya', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 32; runEpisode(32); } },
+                        { text: 'Mengatakan bahwa kau juga senang', action: () => { playClickSound(); updateRel(route, 'trust', 2); gameState.episode = 32; runEpisode(32); } }
+                    ]
+                },
+                32: {
+                    title: `Konflik Baru`,
+                    narator: `Ada konflik baru yang harus kalian hadapi bersama.`,
+                    dialog: `Kita bisa melewati ini bersama.`,
+                    choices: [
+                        { text: 'Bersama menghadapi masalah', action: () => { playClickSound(); updateRel(route, 'trust', 3); gameState.episode = 33; runEpisode(33); } },
+                        { text: 'Mencari solusi sendiri', action: () => { playClickSound(); updateRel(route, 'friendship', 1); gameState.episode = 33; runEpisode(33); } }
+                    ]
+                },
+                33: {
+                    title: `Memperkuat Ikatan`,
+                    narator: `Kalian berhasil melewati konflik. Ikatan kalian semakin kuat.`,
+                    dialog: `Aku tidak akan menyerah pada kita.`,
+                    choices: [
+                        { text: 'Aku juga tidak akan menyerah', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 34; runEpisode(34); } },
+                        { text: 'Tersenyum dan mengangguk', action: () => { playClickSound(); updateRel(route, 'friendship', 2); gameState.episode = 34; runEpisode(34); } }
+                    ]
+                },
+                34: {
+                    title: `Masa Lalu dan Masa Depan`,
+                    narator: `${name} berbicara tentang masa lalu dan masa depan.`,
+                    dialog: `Aku ingin masa depan kita bersama.`,
+                    choices: [
+                        { text: 'Aku juga ingin itu', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 35; runEpisode(35); } },
+                        { text: 'Kita lihat nanti bagaimana', action: () => { playClickSound(); updateRel(route, 'friendship', 1); gameState.episode = 35; runEpisode(35); } }
+                    ]
+                },
+                35: {
+                    title: `Kenangan Indah`,
+                    narator: `Kau mengingat semua kenangan indah bersama ${name}.`,
+                    dialog: `Aku tidak akan melupakan semua ini.`,
+                    choices: [
+                        { text: 'Aku juga tidak akan melupakan', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 36; runEpisode(36); } },
+                        { text: 'Ini adalah awal dari segalanya', action: () => { playClickSound(); updateRel(route, 'trust', 2); gameState.episode = 36; runEpisode(36); } }
+                    ]
+                },
+                36: {
+                    title: `Romantisme di Sekolah`,
+                    narator: `Semua orang mulai menyadari bahwa kau dan ${name} memiliki hubungan istimewa.`,
+                    dialog: `Mereka melihat kita.`,
+                    choices: [
+                        { text: 'Mengakui hubungan di depan semua', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.flags.romance_public = true; gameState.episode = 37; runEpisode(37); } },
+                        { text: 'Menjaga hubungan tetap pribadi', action: () => { playClickSound(); updateRel(route, 'trust', 2); gameState.episode = 37; runEpisode(37); } }
+                    ]
+                },
+                37: {
+                    title: `Masa Depan Bersama`,
+                    narator: `Kau dan ${name} berbicara tentang masa depan bersama.`,
+                    dialog: `Aku ingin kita selalu bersama.`,
+                    choices: [
+                        { text: 'Aku juga ingin itu', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 38; runEpisode(38); } },
+                        { text: 'Kita jalani hari demi hari', action: () => { playClickSound(); updateRel(route, 'friendship', 2); gameState.episode = 38; runEpisode(38); } }
+                    ]
+                },
+                38: {
+                    title: `Acara Rahasia`,
+                    narator: `${name} membawamu ke tempat rahasia untuk menghabiskan waktu bersama.`,
+                    dialog: `Ini tempat spesialku.`,
+                    choices: [
+                        { text: 'Mengatakan bahwa ini juga spesial bagimu', action: () => { playClickSound(); updateRel(route, 'heart', 3); gameState.episode = 39; runEpisode(39); } },
+                        { text: 'Menikmati waktu bersama', action: () => { playClickSound(); updateRel(route, 'friendship', 2); gameState.episode = 39; runEpisode(39); } }
+                    ]
+                },
+                39: {
+                    title: `Pilihan Terakhir`,
+                    narator: `Kau dan ${name} harus membuat pilihan terakhir tentang hubungan kalian.`,
+                    dialog: `Apa yang akan terjadi pada kita?`,
+                    choices: [
+                        { text: 'Berkomitmen sepenuhnya', action: () => { playClickSound(); updateRel(route, 'heart', 5); gameState.episode = 40; runEpisode(40); } },
+                        { text: 'Memberi waktu untuk berpikir', action: () => { playClickSound(); updateRel(route, 'trust', 1); gameState.episode = 40; runEpisode(40); } }
+                    ]
+                },
+                40: {
+                    title: `AKHIR ${name.toUpperCase()}`,
+                    narator: `Perjalananmu dengan ${name} mencapai puncaknya. Kau telah melalui banyak hal bersama.`,
+                    dialog: `Aku mencintaimu. Terima kasih untuk segalanya.`,
+                    choices: [
+                        { text: 'AKHIR BAHAGIA - Bersama selamanya', action: () => { playClickSound(); showEnding(`${name} - Akhir Bahagia`, 'Kau dan ${name} memulai kehidupan baru bersama. Semua rintangan telah kalian lewati.'); } },
+                        { text: 'AKHIR PERSAHABATAN - Tetap menjadi sahabat', action: () => { playClickSound(); showEnding(`${name} - Akhir Persahabatan`, 'Kau dan ${name} memilih untuk tetap menjadi sahabat terbaik. Hubungan kalian tetap kuat.'); } },
+                        { text: 'AKHIR MANIS-PAHIT - Kenangan indah', action: () => { playClickSound(); showEnding(`${name} - Akhir Manis-Pahit`, 'Kau dan ${name} berpisah dengan kenangan indah. Tapi kalian akan selalu mengingat satu sama lain.'); } }
+                    ]
+                }
+            };
+
+            // Gabungkan data
+            const mergedData = { ...baseData, ...extendedData };
+            return mergedData;
+        }
+
+        // ----- EPISODE 21-40 HANDLER -----
+        function episode21() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(21, route, data);
+        }
+
+        function episode22() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(22, route, data);
+        }
+
+        function episode23() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(23, route, data);
+        }
+
+        function episode24() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(24, route, data);
+        }
+
+        function episode25() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(25, route, data);
+        }
+
+        function episode26() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(26, route, data);
+        }
+
+        function episode27() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(27, route, data);
+        }
+
+        function episode28() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(28, route, data);
+        }
+
+        function episode29() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(29, route, data);
+        }
+
+        function episode30() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(30, route, data);
+        }
+
+        function episode31() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(31, route, data);
+        }
+
+        function episode32() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(32, route, data);
+        }
+
+        function episode33() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(33, route, data);
+        }
+
+        function episode34() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(34, route, data);
+        }
+
+        function episode35() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(35, route, data);
+        }
+
+        function episode36() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(36, route, data);
+        }
+
+        function episode37() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(37, route, data);
+        }
+
+        function episode38() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(38, route, data);
+        }
+
+        function episode39() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(39, route, data);
+        }
+
+        function episode40() {
+            const route = gameState.currentRoute || getHighestRel();
+            const data = getRouteData(route);
+            routeEpisode(40, route, data);
+        }
+
+        // ----- EPISODE 41-45: KEROMANTISAN -----
+        function episode41() {
+            const route = gameState.currentRoute || getHighestRel();
+            const name = getFormattedName(route);
+            const content = [
+                { type: 'narator', text: `💕 Hubunganmu dengan ${name} semakin romantis. Setiap hari terasa istimewa.` },
+                { type: 'dialog', speaker: route, text: `Aku tidak bisa berhenti memikirkanmu.` },
+                { type: 'narator', text: `Kau dan ${name} menghabiskan waktu bersama di taman sekolah. Suasana terasa hangat dan penuh cinta.` },
+            ];
+
+            render(content, [
+                { text: `Mengatakan bahwa kau juga memikirkannya`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 3);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: `Aku juga tidak bisa berhenti memikirkanmu.` },
+                        { type: 'dialog', speaker: route, text: `Ini... ini seperti mimpi.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 42; runEpisode(42); } }]);
+                }},
+                { text: `Memeluknya dengan erat`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 4);
+                    render([
+                        { type: 'narator', text: `Kau memeluk ${name} dengan erat. Semua terasa sempurna.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 42; runEpisode(42); } }]);
+                }},
+                { text: `Mengajaknya jalan-jalan`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'friendship', 2);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: `Ayo kita jalan-jalan.` },
+                        { type: 'dialog', speaker: route, text: `Aku mau.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 42; runEpisode(42); } }]);
+                }}
+            ]);
+        }
+
+        function episode42() {
+            const route = gameState.currentRoute || getHighestRel();
+            const name = getFormattedName(route);
+            const content = [
+                { type: 'narator', text: `💕 Hari yang indah bersama ${name}. Kalian pergi ke kafe dan bercerita tentang banyak hal.` },
+                { type: 'dialog', speaker: route, text: `Aku senang kita bisa melakukan hal-hal sederhana seperti ini.` },
+                { type: 'narator', text: `Tangan kalian saling bertaut di atas meja. Rasanya seperti dunia milik berdua.` },
+            ];
+
+            render(content, [
+                { text: `Mengatakan bahwa ini adalah hari terbaik`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 3);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: `Ini adalah hari terbaik dalam hidupku.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 43; runEpisode(43); } }]);
+                }},
+                { text: `Mengajak ke tempat yang lebih romantis`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 4);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: `Aku tahu tempat yang lebih romantis.` },
+                        { type: 'dialog', speaker: route, text: `Aku ingin ke mana saja bersamamu.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 43; runEpisode(43); } }]);
+                }}
+            ]);
+        }
+
+        function episode43() {
+            const route = gameState.currentRoute || getHighestRel();
+            const name = getFormattedName(route);
+            const content = [
+                { type: 'narator', text: `💕 Malam yang romantis. Kau dan ${name} berjalan di bawah cahaya bulan.` },
+                { type: 'dialog', speaker: route, text: `Aku tidak pernah merasa sebahagia ini.` },
+                { type: 'narator', text: `Bulan bersinar terang. Udara terasa sejuk. Rasanya seperti dalam mimpi.` },
+            ];
+
+            render(content, [
+                { text: `Mengatakan cinta untuk pertama kalinya`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 5);
+                    render([
+                        { type: 'dialog', speaker: 'player', text: `Aku mencintaimu.` },
+                        { type: 'dialog', speaker: route, text: `Aku juga mencintaimu.` },
+                        { type: 'narator', text: `Kalian berpelukan di bawah cahaya bulan. Ini adalah momen yang sempurna.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 44; runEpisode(44); } }]);
+                }},
+                { text: `Menciumnya dengan lembut`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 5);
+                    render([
+                        { type: 'narator', text: `Kau mencium ${name} dengan lembut. Rasanya seperti dunia berhenti berputar.` },
+                        { type: 'dialog', speaker: route, text: `Aku... aku mencintaimu.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 44; runEpisode(44); } }]);
+                }}
+            ]);
+        }
+
+        function episode44() {
+            const route = gameState.currentRoute || getHighestRel();
+            const name = getFormattedName(route);
+            const content = [
+                { type: 'narator', text: `💕 Semua orang mulai mengetahui hubungan kalian. Mereka melihat bagaimana kalian saling memandang.` },
+                { type: 'dialog', speaker: 'ralph', text: `Aku melihat kalian berdua. Aku turut bahagia.` },
+                { type: 'dialog', speaker: 'piggy', text: `Kalian cocok satu sama lain.` },
+                { type: 'dialog', speaker: 'simon', text: `Aku tidak pernah melihat ${name} sebahagia ini.` },
+                { type: 'narator', text: `Teman-teman kalian mendukung hubungan ini. Semua terasa sempurna.` },
+            ];
+
+            render(content, [
+                { text: `Mengucapkan terima kasih pada teman-teman`, action: () => {
+                    playClickSound();
+                    render([
+                        { type: 'dialog', speaker: 'player', text: `Terima kasih untuk dukungan kalian semua.` },
+                        { type: 'dialog', speaker: route, text: `Aku sangat beruntung.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 45; runEpisode(45); } }]);
+                }},
+                { text: `Menggandeng tangan ${name} di depan semua`, action: () => {
+                    playClickSound();
+                    updateRel(route, 'heart', 3);
+                    render([
+                        { type: 'narator', text: `Kau menggandeng tangan ${name} di depan semua orang. Ini adalah pernyataan cinta yang jelas.` }
+                    ], [{ text: 'Lanjutkan', action: () => { playClickSound(); gameState.episode = 45; runEpisode(45); } }]);
+                }}
+            ]);
+        }
+
+        function episode45() {
+            const route = gameState.currentRoute || getHighestRel();
+            const name = getFormattedName(route);
+            const content = [
+                { type: 'narator', text: `💖 EPILOG: CINTA YANG SEMPURNA 💖` },
+                { type: 'narator', text: `Kau dan ${name} telah melalui banyak hal bersama. Dari pulau terpencil hingga kehidupan normal.` },
+                { type: 'dialog', speaker: route, text: `Aku tidak akan menukar semua ini dengan apapun.` },
+                { type: 'dialog', speaker: 'player', text: `Aku juga. Aku mencintaimu.` },
+                { type: 'narator', text: `Kalian berdua tersenyum. Masa depan terlihat cerah. Dan semua ini dimulai dari sebuah pulau yang mengubah segalanya.` },
+                { type: 'narator', text: `✨ AKHIR CERITA - CINTA SEJATI ✨` },
+            ];
+
+            render(content, [
+                { text: 'Mainkan lagi', action: () => {
+                    playClickSound();
+                    location.reload();
+                }}
+            ]);
+        }
+
+        // ============================================
+        // ENDING SYSTEM
+        // ============================================
+        function showEnding(title, description) {
+            gameState.gameEnded = true;
+            const content = [
+                { type: 'narator', text: `🏆 ${title} 🏆` },
+                { type: 'narator', text: description },
+                { type: 'narator', text: 'Terima kasih telah memainkan LORD OF THE FLIES: ISLAND OF CHOICES.' },
+                { type: 'narator', text: '💕 Setiap pilihanmu telah membentuk cerita ini. 💕' },
+            ];
+
+            if (gameState.flags.all_saved && gameState.flags.romance_accepted) {
+                content.push({ type: 'narator', text: '🌟 AKHIR SEJATI — SETELAH PULAU 🌟' });
+                content.push({ type: 'narator', text: 'Semua orang selamat. Hubungan kelompok kuat. Kau dan pasanganmu memulai hidup baru bersama.' });
+            }
+
+            render(content, [
+                { text: 'Mainkan lagi', action: () => {
+                    playClickSound();
+                    location.reload();
+                }}
+            ]);
+        }
+
+        // ============================================
+        // START GAME
+        // ============================================
+        function startGame() {
+            updateUI();
+            runEpisode(1);
+        }
+
+        // Start when page loads
+        window.onload = startGame;
+    </script>
+</body>
+</html>
